@@ -18,6 +18,7 @@ import java.util.List;
 @AllArgsConstructor
 @RestController
 @RequestMapping("/api/foods")
+@CrossOrigin("*")
 public class FoodController {
 
     private final FoodService foodService;
@@ -45,5 +46,11 @@ public class FoodController {
     @GetMapping("/{id}")
     public ResponseEntity<FoodResponse> readFoodById(@PathVariable String id) {
         return ResponseEntity.ok(foodService.readFoodById(id));
+    }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deleteFoodById(@PathVariable String id) {
+        foodService.deleteFoodById(id);
+        return ResponseEntity.noContent().build();
     }
 }

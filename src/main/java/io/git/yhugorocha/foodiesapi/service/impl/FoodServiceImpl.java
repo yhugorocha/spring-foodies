@@ -14,6 +14,7 @@ import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.server.ResponseStatusException;
 import software.amazon.awssdk.core.sync.RequestBody;
 import software.amazon.awssdk.services.s3.S3Client;
+import software.amazon.awssdk.services.s3.model.DeleteObjectRequest;
 import software.amazon.awssdk.services.s3.model.PutObjectRequest;
 
 import java.io.IOException;
@@ -69,6 +70,17 @@ public class FoodServiceImpl implements FoodService {
         }
     }
 
+    @Override
+    public boolean deleteFile(String fileName) {
+        var deleteObjectRequest = DeleteObjectRequest.builder()
+                .bucket(bucketName)
+                .key(fileName)
+                .build();
+
+        s3Client.deleteObject(deleteObjectRequest);
+        return true;
+    }
+
     @Transactional
     @Override
     public FoodResponse addFood(FoodRequest foodRequest, MultipartFile file) {
@@ -95,6 +107,24 @@ public class FoodServiceImpl implements FoodService {
                     return new ResponseStatusException(HttpStatus.NOT_FOUND, "Food item not found");
                 });
         return this.convertToResponse(foodEntity);
+    }
+
+    @Transactional
+    @Override
+    public void deleteFoodById(String id) {
+        var foodEntity = foodRepository.findById(id)
+                .orElseThrow(() -> {
+                    log.error("Food item not found with id: {}", id);
+                    return new ResponseStatusException(HttpStatus.NOT_FOUND, "Food item not found");
+                });
+
+        var imageUrl = foodEntity.getImageUrl();
+        var fileName = imageUrl.substring(imageUrl.lastIndexOf("/") + 1);
+
+        if(this.deleteFile(fileName)){
+            foodRepository.delete(foodEntity);
+            log.info("Food item deleted successfully with id: {}", id);
+        }
     }
 
     private FoodEntity convertToEntity(FoodRequest foodRequest, String imageUrl) {

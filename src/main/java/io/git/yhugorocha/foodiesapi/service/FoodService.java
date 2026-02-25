@@ -9,9 +9,13 @@ import java.util.List;
 public interface FoodService {
     String uploadFile(MultipartFile file);
 
+    boolean deleteFile(String fileUrl);
+
     FoodResponse addFood(FoodRequest foodRequest, MultipartFile file);
 
     List<FoodResponse> readFoods();
 
     FoodResponse readFoodById(String id);
+
+    void deleteFoodById(String id);
 }
